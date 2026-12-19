@@ -70,7 +70,9 @@ const SPLIT_PANELS = [
  */
 function chartNode(name, attributes, parent, text) {
     const node = document.createElementNS(CHART_NS, name);
-    Object.entries(attributes || {}).forEach(([key, value]) => node.setAttribute(key, value));
+    for (const [key, value] of Object.entries(attributes ?? {})) {
+        node.setAttribute(key, value);
+    }
     if (text !== undefined) {
         node.textContent = text;
     }

@@ -32,7 +32,9 @@ const CAPTIONS = {
  */
 function svgNode(name, attributes, parent) {
     const node = document.createElementNS(SVG_NS, name);
-    Object.entries(attributes || {}).forEach(([key, value]) => node.setAttribute(key, value));
+    for (const [key, value] of Object.entries(attributes ?? {})) {
+        node.setAttribute(key, value);
+    }
     if (parent) {
         parent.appendChild(node);
     }
@@ -321,7 +323,7 @@ function startHero() {
  */
 function trackSections() {
     const links = new Map();
-    document.querySelectorAll(".nav-links a").forEach((link) => links.set(link.getAttribute("href").slice(1), link));
+    document.querySelectorAll(".topbar-links a").forEach((link) => links.set(link.getAttribute("href").slice(1), link));
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
