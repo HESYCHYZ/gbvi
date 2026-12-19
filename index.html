@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GBVI: Semi-Implicit Belief Approximation with Learned Transport and Reweighting for POMDPs</title>
+    <meta name="description" content="Generative Belief Variational Inference (GBVI) keeps a POMDP belief accurate through long periods without informative observations by learning to transport and reweight its components. ICLR 2027.">
+    <meta name="author" content="Yunuo Zhang, Nathaniel S. Keplinger, Hongchao Zhang, Baiting Luo, Ayan Mukhopadhyay, Abhishek Dubey">
+    <meta property="og:title" content="GBVI: Semi-Implicit Belief Approximation with Learned Transport and Reweighting for POMDPs">
+    <meta property="og:description" content="A belief representation for POMDPs that is transported and reweighted by maps learned from observations alone. ICLR 2027.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="assets/gbvi_icon.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+        <div class="nav-inner container">
+            <a class="brand" href="#main">
+                <img src="assets/gbvi_icon.svg" alt="" width="26" height="26">
+                <span>GBVI</span>
+            </a>
+            <div class="nav-links">
+                <a href="#overview">Overview</a>
+                <a href="#method">Method</a>
+                <a href="#results">Results</a>
+                <a href="#environments">Environments</a>
+                <a href="#cite">Cite</a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main">
+        <header class="paper-header container">
+            <div class="wordmark" aria-hidden="true">
+                <span>GBVI</span>
+                <svg class="wordmark-mark" viewBox="0 0 200 180">
+                    <g fill="none" stroke="#14213d" stroke-opacity="0.3" stroke-width="7" stroke-linecap="round">
+                        <path d="M18 90 C 78 90, 94 24, 164 20"/>
+                        <path d="M18 90 C 78 90, 106 90, 156 90"/>
+                        <path d="M18 90 C 78 90, 94 156, 164 160"/>
+                    </g>
+                    <circle cx="18" cy="90" r="13" fill="#14213d"/>
+                    <circle cx="164" cy="20" r="13" fill="#8493ad"/>
+                    <circle cx="164" cy="160" r="9" fill="#b3bdd0"/>
+                    <circle cx="156" cy="90" r="36" fill="#fca311" fill-opacity="0.28"/>
+                    <circle cx="156" cy="90" r="23" fill="#fca311"/>
+                </svg>
+            </div>
+            <h1><span class="visually-hidden">GBVI: </span>Semi-Implicit Belief Approximation with Learned Transport and Reweighting for POMDPs</h1>
+            <p class="authors">
+                <span class="author"><a href="https://yunuozhang.com/">Yunuo Zhang</a><sup>1</sup></span>,
+                <span class="author"><a href="https://nkepling.github.io/">Nathaniel S. Keplinger</a><sup>1</sup></span>,
+                <span class="author"><a href="https://hongchaozhang-hz.github.io/">Hongchao Zhang</a><sup>1</sup></span>,
+                <span class="author"><a href="https://baitingluo.github.io/">Baiting Luo</a><sup>2</sup></span>,
+                <span class="author"><a href="https://www.ayanmukhopadhyay.com/">Ayan Mukhopadhyay</a><sup>3</sup></span>,
+                <span class="author"><a href="https://abhishekdubey.bio/">Abhishek Dubey</a><sup>1</sup></span>
+            </p>
+            <p class="affiliations">
+                <span><sup>1</sup>Vanderbilt University</span>
+                <span><sup>2</sup>Toyota Motor Corporation</span>
+                <span><sup>3</sup>William &amp; Mary</span>
+            </p>
+            <p class="venue">Published at ICLR 2027</p>
+            <nav class="hero-links" aria-label="Paper resources">
+                <a class="link-button" href="assets/gbvi_paper.pdf">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+                    <span>Paper</span>
+                </a>
+                <a class="link-button" href="https://openreview.net/forum?id=IzG8PUZzVA">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+                    <span>OpenReview</span>
+                </a>
+                <button class="link-button" type="button" disabled title="The arXiv version is not public yet">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/></svg>
+                    <span>arXiv</span><span class="soon-tag">Soon</span>
+                </button>
+                <a class="link-button" href="https://github.com/scope-lab-vu/GBVI">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
+                    <span>Code</span>
+                </a>
+                <a class="link-button" href="#cite">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H6a2 2 0 0 0-2 2v3h5v5H4M20 7h-3a2 2 0 0 0-2 2v3h5v5h-5"/></svg>
+                    <span>BibTeX</span>
+                </a>
+            </nav>
+        </header>
+
+        <section class="tldr-section container" aria-label="Summary">
+            <div class="tldr-box">
+                <span class="tldr-tag">TL;DR</span>
+                <p>In many POMDPs the observations say nothing about the hidden state for many consecutive steps. <strong>GBVI</strong> (Generative Belief Variational Inference) represents the belief as a set of weighted components. A learned transport moves the components and a learned reweighting adjusts their weights, and both are trained from actions and observations alone. The belief therefore keeps every hypothesis through the gap and is corrected in a single update when an informative observation arrives.</p>
+            </div>
+            <figure class="scene-figure">
+                <svg id="hero_scene" viewBox="0 0 720 460" role="img" aria-label="Schematic: a vehicle drives out of a sensor's view at a junction. Four belief components are carried along the four possible roads. When the vehicle is seen again, the weight moves onto the component on its road in one update."></svg>
+                <figcaption>
+                    <strong id="hero_caption">The vehicle is in view, and the belief sits on it.</strong>
+                    <span>Schematic of the belief update, not experiment output.</span>
+                </figcaption>
+            </figure>
+        </section>
+
+        <section class="page-section section-band" id="overview" aria-labelledby="overview_title">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 id="overview_title">A belief has to survive long periods with no information</h2>
+                    <p>In many POMDPs the observations keep arriving but say nothing about the hidden state for many consecutive steps. A tracked object stays behind an occluder. A search target stays outside the sensor's range. Over such a gap an approximate belief runs on prediction alone, and its errors accumulate.</p>
+                </div>
+
+                <div class="card-row two">
+                    <div class="card">
+                        <h3>Consistency during the gap</h3>
+                        <p>Until the next informative observation arrives, what is known about the state comes from earlier observations. The belief has to carry it forward from one step to the next, and the uninformative observations must not overwrite it.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Expressiveness at the return</h3>
+                        <p>When an informative observation finally arrives, the belief must be corrected in a single update. That is possible only if the state this observation supports is still among the belief's hypotheses.</p>
+                    </div>
+                </div>
+
+                <h3 class="sub-heading">Where existing representations lose the hypothesis</h3>
+                <div class="card-row three">
+                    <div class="card">
+                        <p class="dot-label"><span class="key key-single"></span>Single hypothesis</p>
+                        <p>A recurrent encoder compresses the history into one vector, which holds one hypothesis at a time.</p>
+                    </div>
+                    <div class="card">
+                        <p class="dot-label"><span class="key key-dropped"></span>Not carried through the gap</p>
+                        <p>Per-step variational posteriors redraw their components at every step, and particle methods drop hypotheses with low weight at resampling.</p>
+                    </div>
+                    <div class="card">
+                        <p class="dot-label"><span class="key key-supervised"></span>State-supervised</p>
+                        <p>Methods that learn the update from ground-truth states need labels that simulators provide and deployment rarely does.</p>
+                    </div>
+                </div>
+
+                <p class="idea"><strong>Idea:</strong> any change in a belief decomposes into <strong>transport</strong>, which moves probability mass, and <strong>reweighting</strong>, which adjusts it in place. GBVI learns both from observations alone.</p>
+            </div>
+        </section>
+
+        <section class="page-section" id="method" aria-labelledby="method_title">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 id="method_title">Method</h2>
+                    <p>GBVI keeps one set of components for the whole trajectory. An encoder and an RG-LRU memory summarize the history into one state, and that state drives both the transport of the components and their weights.</p>
+                </div>
+
+                <figure class="paper-figure">
+                    <a href="assets/gbvi_architecture.png"><img src="assets/gbvi_architecture.png" alt="Overall framework of GBVI: an encoder and an RG-LRU memory summarize the history into a state that is read out twice, as a potential for the Hamiltonian flow that transports each component and as the weights that reweight them." width="2000" height="573"></a>
+                    <figcaption>The memory state is read out twice: as a potential for the Hamiltonian flow that moves each component, and as the mixture weights.</figcaption>
+                </figure>
+
+                <div class="card-row three">
+                    <div class="card">
+                        <h3>The belief is a set of K components</h3>
+                        <p>Semi-implicit variational inference represents the belief as K weighted Gaussian components. Each one can be moved and reweighted on its own, and the belief they form needs no closed-form density.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Transport by a Hamiltonian flow</h3>
+                        <p>Each component moves on a potential read from the memory, with a fresh momentum at every step. The independent momenta keep the components apart, so hypotheses with low weight are still carried through the gap.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Reweighting by a gated memory</h3>
+                        <p>The memory holds the weights while observations are uninformative and shifts them when an informative one arrives. A softmax readout can return mass to a component however low its weight had become.</p>
+                    </div>
+                </div>
+
+                <p class="note">Both maps are trained from actions and observations with a semi-implicit evidence lower bound and no access to the true state. The belief is then frozen and passed to PPO, and the same ranking holds when PPO is replaced by SAC or DQN.</p>
+            </div>
+        </section>
+
+        <section class="page-section section-band" id="results" aria-labelledby="results_title">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 id="results_title">Results</h2>
+                    <p>Seven baselines cover the three failure modes above. Returns are the mean over 10 independent training runs. Belief errors are measured on Area Search, where the exact posterior is available.</p>
+                </div>
+
+                <figure class="chart-card">
+                    <div class="chart-head">
+                        <h3>GBVI has the highest return on 8 of 11 tasks and is within error of the best baseline on the other three</h3>
+                        <span class="chart-meta">11 tasks</span>
+                    </div>
+                    <p class="chart-sub">Return of each method as a percentage of GBVI's return on the same task. Hover or focus a row for the returns.</p>
+                    <div class="legend legend-groups"></div>
+                    <div class="chart" id="chart_returns"></div>
+                    <details class="table-view"><summary>Show the numbers</summary><div id="table_returns"></div></details>
+                </figure>
+
+                <div class="chart-pair">
+                    <figure class="chart-card">
+                        <div class="chart-head">
+                            <h3>Every baseline's belief error grows with the gap, and GBVI's grows far more slowly</h3>
+                            <span class="chart-meta">Area Search</span>
+                        </div>
+                        <p class="chart-sub">Squared WFR distance to the exact posterior on the last step before the vehicle returns to view. Bands show the standard error. Lower is better.</p>
+                        <div class="chart" id="chart_gap"></div>
+                        <details class="table-view"><summary>Show the numbers</summary><div id="table_gap"></div></details>
+                    </figure>
+                    <figure class="chart-card">
+                        <div class="chart-head">
+                            <h3>Both operations are needed to keep the hypotheses</h3>
+                            <span class="chart-meta">Area Search</span>
+                        </div>
+                        <p class="chart-sub">Share of the exact posterior's hypotheses that the belief still holds on the last step of the gap. No momentum removes the momentum during the gap. Learned-GSF keeps the transport and updates the weights by a product. Higher is better.</p>
+                        <div class="chart" id="chart_retained"></div>
+                        <details class="table-view"><summary>Show the numbers</summary><div id="table_retained"></div></details>
+                    </figure>
+                </div>
+
+                <figure class="chart-card">
+                    <div class="chart-head">
+                        <h3>The split into transport and reweighting locates where each baseline fails</h3>
+                        <span class="chart-meta">Area Search</span>
+                    </div>
+                    <p class="chart-sub">Averaged over steps and episodes. The belief error splits into mass in the wrong place and mass missing or in excess. The third panel is the mass on the vehicle's cell just before it returns to view.</p>
+                    <div class="legend legend-groups"></div>
+                    <div class="chart" id="chart_split"></div>
+                    <details class="table-view"><summary>Show the numbers</summary><div id="table_split"></div></details>
+                </figure>
+            </div>
+        </section>
+
+        <section class="page-section" id="environments" aria-labelledby="environments_title">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 id="environments_title">Environments</h2>
+                    <p>GBVI is evaluated against seven baselines on Symmetric Light-Dark, on five Atari games under fixed and flickering curtains, and on Area Search.</p>
+                </div>
+
+                <div class="card-row three">
+                    <figure class="media-card">
+                        <img src="assets/mspacman_fixed_curtain.png" alt="MsPacman frame with a large black rectangle covering the centre of the maze, where the ghosts move." width="720" height="774">
+                        <figcaption>
+                            <h3>Occluded Atari</h3>
+                            <p>Five games with a curtain over a task-relevant region. A fixed curtain hides whatever moves behind it until it leaves. A flickering curtain reveals the region for a few steps at a time.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="media-card">
+                        <img src="assets/area_search_city_map.png" alt="Top-down map of a city with roads in grey and buildings in black. A UAV's wedge-shaped sensor region covers part of a roundabout, and a vehicle is out of view." width="435" height="435">
+                        <figcaption>
+                            <h3>Area Search</h3>
+                            <p>A UAV searches a city for moving vehicles with a limited-range, line-of-sight sensor. The motion and sensor models are known, so the exact posterior is available and the belief error can be measured directly.</p>
+                        </figcaption>
+                    </figure>
+                    <figure class="media-card">
+                        <img src="assets/area_search_airsim_pov.png" alt="The UAV's camera view in the AirSim city, looking down a road at a vehicle marked with a green box." width="637" height="637">
+                        <figcaption>
+                            <h3>The same city from the UAV</h3>
+                            <p>The Area Search map is the AirSim city on a 2D grid. A vehicle produces a noisy position reading only while it is inside the sensor region, and none once it turns a corner or leaves the range.</p>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <p class="note">Symmetric Light-Dark is a continuous-control task with two symmetric goals that can be told apart only inside a lit region. The update is pure transport before the agent enters that region and a pure reweighting at the first lit observation.</p>
+            </div>
+        </section>
+
+        <section class="page-section section-band" id="cite" aria-labelledby="cite_title">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 id="cite_title">Cite</h2>
+                </div>
+                <div class="bibtex">
+                    <button type="button" class="copy-button" id="copy_bibtex">Copy</button>
+<pre id="bibtex_text">@inproceedings{zhang2027gbvi,
+  title     = {Semi-Implicit Belief Approximation with Learned Transport and Reweighting for {POMDPs}},
+  author    = {Zhang, Yunuo and Keplinger, Nathaniel S. and Zhang, Hongchao and Luo, Baiting and Mukhopadhyay, Ayan and Dubey, Abhishek},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>This material is based upon work supported by the U.S. National Science Foundation under Award No. 2238815. Any opinions, findings and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the U.S. National Science Foundation.</p>
+            <p class="footer-links"><a href="https://yunuozhang.com/">Yunuo Zhang</a><a href="http://scopelab.ai/">SCOPE Lab, Vanderbilt University</a><a href="https://github.com/scope-lab-vu/GBVI">GitHub</a></p>
+        </div>
+    </footer>
+
+    <div class="tooltip" id="tooltip" role="status" hidden></div>
+    <script src="charts.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
