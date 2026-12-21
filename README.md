@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://hesychyz.github.io/gbvi/"><img src="https://img.shields.io/badge/Project%20Page-online-f2a600" alt="Project page"></a>
   <a href="https://openreview.net/forum?id=IzG8PUZzVA"><img src="https://img.shields.io/badge/ICLR-2027-blue" alt="ICLR 2027"></a>
-  <img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b?logo=arxiv&logoColor=white" alt="arXiv">
+  <a href="https://arxiv.org/abs/2612.29701"><img src="https://img.shields.io/badge/arXiv-2612.29701-b31b1b?logo=arxiv&logoColor=white" alt="arXiv"></a>
   <a href="https://github.com/scope-lab-vu/GBVI"><img src="https://img.shields.io/badge/Code-scope--lab--vu%2FGBVI-14213d?logo=github&logoColor=white" alt="Code"></a>
 </p>
 
@@ -14,7 +14,7 @@
 This repository holds the source of the project page for **Semi-Implicit Belief Approximation with Learned Transport and Reweighting for POMDPs** (ICLR 2027).
 
 - Project page: https://hesychyz.github.io/gbvi/
-- Paper: https://openreview.net/forum?id=IzG8PUZzVA
+- Paper: https://arxiv.org/abs/2612.29701 ([OpenReview](https://openreview.net/forum?id=IzG8PUZzVA))
 - Code: https://github.com/scope-lab-vu/GBVI
 
 ## Preview locally
